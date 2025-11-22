@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NC Team Score Map</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+
+    <script>
+        const teams = [
+            {"name": "Chapel Hill A", "lat": 35.9465, "lng": -79.0803, "score": 67.71},
+            {"name": "Smith A", "lat": 36.0353, "lng": -79.8453, "score": 65.16},
+            {"name": "Early College at Guilford A", "lat": 36.0953, "lng": -79.8901, "score": 64.82},
+            {"name": "East Chapel Hill", "lat": 35.9607, "lng": -79.0292, "score": 62.51},
+            {"name": "NCSSM A", "lat": 36.0000, "lng": -78.9100, "score": 54.39},
+            {"name": "Chapel Hill B", "lat": 35.9465, "lng": -79.0803, "score": 51.26},
+            {"name": "Providence", "lat": 35.2177, "lng": -80.8560, "score": 50.54},
+            {"name": "Surry Early College", "lat": 36.3730, "lng": -80.7060, "score": 50.16},
+            {"name": "Martin", "lat": 35.7804, "lng": -78.6391, "score": 50.09},
+            {"name": "Early College at Guilford B", "lat": 36.0953, "lng": -79.8901, "score": 49.49},
+            {"name": "NC Leadership", "lat": 36.0466, "lng": -80.1113, "score": 49.49},
+            {"name": "Raleigh Charter", "lat": 35.8248, "lng": -78.6315, "score": 48.81},
+            {"name": "Early College at Guilford C", "lat": 36.0953, "lng": -79.8901, "score": 48.73},
+            {"name": "TJ Classical", "lat": 35.5319, "lng": -81.6130, "score": 47.22},
+            {"name": "Carrboro A", "lat": 35.9082, "lng": -79.0785, "score": 46.73},
+            {"name": "Page", "lat": 36.0953, "lng": -79.8901, "score": 45.47},
+            {"name": "NCSSM Morganton A", "lat": 35.7454, "lng": -81.6848, "score": 45.12},
+            {"name": "Myers Park", "lat": 35.1882, "lng": -80.8476, "score": 45.06},
+            {"name": "NCSSM B", "lat": 36.0000, "lng": -78.9100, "score": 44.34},
+            {"name": "Gray Stone", "lat": 35.3461, "lng": -79.3717, "score": 43.97},
+            {"name": "Pine Lake Prep", "lat": 35.5701, "lng": -80.8090, "score": 43.63},
+            {"name": "Parrott", "lat": 35.3128, "lng": -77.6031, "score": 43.53},
+            {"name": "Northwest Guilford", "lat": 36.1546, "lng": -79.9531, "score": 43.17},
+            {"name": "SCSSM A", "lat": 34.3733, "lng": -80.0644, "score": 41.81},
+            {"name": "Chase A", "lat": 35.3338, "lng": -81.8651, "score": 41.41},
+            {"name": "STEM Early College (NC A&T)", "lat": 36.0768, "lng": -79.7728, "score": 40.95},
+            {"name": "Innovation Early College", "lat": 35.6047, "lng": -77.3621, "score": 38.30},
+            {"name": "Southeast Guilford", "lat": 36.0211, "lng": -79.6709, "score": 37.85},
+            {"name": "Smith C", "lat": 36.0353, "lng": -79.8453, "score": 37.83},
+            {"name": "Robeson Early College", "lat": 34.6187, "lng": -79.0088, "score": 36.90},
+            {"name": "Atkins", "lat": 36.1108, "lng": -80.2214, "score": 36.58},
+            {"name": "Grimsley", "lat": 36.0830, "lng": -79.8146, "score": 36.42},
+            {"name": "Green Level A", "lat": 35.7590, "lng": -78.7820, "score": 36.17},
+            {"name": "NCSSM-Morganton B", "lat": 35.7454, "lng": -81.6848, "score": 35.81},
+            {"name": "Carrboro B", "lat": 35.9082, "lng": -79.0785, "score": 35.50},
+            {"name": "West Lincoln", "lat": 35.4874, "lng": -81.2840, "score": 33.93},
+            {"name": "Bradford Prep", "lat": 35.3408, "lng": -80.7189, "score": 33.88},
+            {"name": "Smith B", "lat": 36.0353, "lng": -79.8453, "score": 30.13},
+            {"name": "Freedom A", "lat": 35.7454, "lng": -81.6848, "score": 30.06},
+            {"name": "SCSSM B", "lat": 34.3733, "lng": -80.0644, "score": 28.70},
+            {"name": "Challenger A", "lat": 35.7344, "lng": -81.3445, "score": 28.41},
+            {"name": "South Lenoir", "lat": 35.1933, "lng": -77.6878, "score": 28.35},
+            {"name": "Patton A", "lat": 35.7454, "lng": -81.6848, "score": 26.22},
+            {"name": "Lincolnton", "lat": 35.4737, "lng": -81.2547, "score": 25.74},
+            {"name": "Green Level B", "lat": 35.7590, "lng": -78.7820, "score": 22.84},
+            {"name": "Hibriten", "lat": 35.9140, "lng": -81.5215, "score": 22.74},
+            {"name": "Patton B", "lat": 35.7454, "lng": -81.6848, "score": 21.91},
+            {"name": "South Caldwell B", "lat": 35.8485, "lng": -81.4959, "score": 21.68},
+            {"name": "Chapel Hill C", "lat": 35.9465, "lng": -79.0803, "score": 21.25},
+            {"name": "Challenger B", "lat": 35.7344, "lng": -81.3445, "score": 19.12},
+            {"name": "South Caldwell A", "lat": 35.8485, "lng": -81.4959, "score": 19.09},
+            {"name": "St. Stephens B", "lat": 35.7707, "lng": -81.3108, "score": 18.05},
+            {"name": "Chase B", "lat": 35.3338, "lng": -81.8651, "score": 17.54},
+            {"name": "Freedom B", "lat": 35.7454, "lng": -81.6848, "score": 17.37},
+            {"name": "St. Stephens A", "lat": 35.7707, "lng": -81.3108, "score": 17.25},
+            {"name": "St. Stephens C", "lat": 35.7707, "lng": -81.3108, "score": 15.76},
+            {"name": "Freedom C", "lat": 35.7454, "lng": -81.6848, "score": 11.68},
+            {"name": "South Caldwell C", "lat": 35.8485, "lng": -81.4959, "score": 6.79}
+        ];
+
+        // NC state bounds (approximate)
+        const ncBounds = L.latLngBounds(
+            [33.8, -84.3],
+            [36.6, -75.4]
+        );
+
+        const map = L.map('map').fitBounds(ncBounds);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+
+
+        // Find min and max scores for radius scaling
+        const scores = teams.map(t => t.score);
+        const minScore = Math.min(...scores);
+        const maxScore = Math.max(...scores);
+
+        // Generate random colors
+        const colors = teams.map((_, i) => {
+            const hue = (i * 360 / teams.length) % 360;
+            return `hsl(${hue}, 70%, 50%)`;
+        });
+
+        // Create circles for each team
+        teams.forEach((team, index) => {
+            const radiusScale = 0.008; // Scale factor for radius
+            const radius = ((team.score - minScore) / (maxScore - minScore)) * 15 + 2;
+            const color = colors[index];
+            
+            const circle = L.circle([team.lat, team.lng], {
+                color: color,
+                weight: 2,
+                opacity: 0.8,
+                fill: true,
+                fillColor: color,
+                fillOpacity: 0.5,
+                radius: radius * 1000 // Convert to meters for leaflet
+            }).addTo(map);
+
+            circle.bindPopup(`<strong>${team.name}</strong><br>Score: ${team.score}`);
+            
+            circle.on('mouseover', function() {
+                this.openPopup();
+                this.setStyle({
+                    fillOpacity: 0.8,
+                    weight: 3
+                });
+            });
+            
+            circle.on('mouseout', function() {
+                this.closePopup();
+                this.setStyle({
+                    fillOpacity: 0.5,
+                    weight: 2
+                });
+            });
+        });
+    </script>
+</body>
+</html>
